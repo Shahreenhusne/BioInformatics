@@ -1,0 +1,355 @@
+section B :
+Understanding the FASTA format
+
+Each sequence in your list follows the FASTA format, which has two parts:
+
+Header line – starts with > and describes the sequence:
+
+>Human_HBA1 (Homo sapiens, UniProt:P69905)
+
+Human_HBA1 → unique identifier
+
+(Homo sapiens) → species
+
+UniProt:P69905 → protein database ID
+
+Sequence line(s) – the actual amino acid sequence:
+
+MVLSPADKTNVKAAWGKVGAHAGEYGAEALERMFLSFPTTKTYFPHFDLSHGSAQVKGHGKKVADALTNAVAHVDDMPNALSALSDLHAHKLRVDPVNFKLLSHCLLVTLAAHLPAEFTPAVHASLDKFLASVSTVLTSKYR
+
+Each letter = one amino acid (e.g., M = Methionine, V = Valine)
+
+These are protein sequences.
+
+2. What “pairwise sequence alignment” means
+
+Pairwise sequence alignment compares two sequences at a time to find:
+
+Matches: identical amino acids at the same position
+
+Mismatches: different amino acids at the same position
+
+Gaps: insertions/deletions to optimize alignment
+
+You have two main types:
+
+Global alignment (Needleman-Wunsch)
+
+Aligns entire sequence from start to end.
+
+Useful for very similar sequences (e.g., Human vs Chimpanzee).
+
+Local alignment (Smith-Waterman)
+
+Aligns the most similar subsequence.
+
+
+3. What is a gap?
+
+A gap is just a dash (-) you add to line up two sequences.
+
+Example:
+
+Sequence 1: M V L S P A D
+Sequence 2: M V L - - A D
+
+Sequence 2 has two gaps (--) so it lines up with Sequence 1.
+
+2. Gap Opening Penalty
+
+This is the cost to start a new gap.
+"Usually a negative number because gaps reduce the alignment score.
+The more negative, the less likely a new gap will be introduced."
+
+Example: Gap Opening = -5
+
+In the example above, starting the first dash (-) costs -5.
+
+Think of it as: “It’s hard to start a new gap, so it gets a big penalty.”
+
+3. Gap Extension Penalty
+
+This is the cost for making a gap longer.
+
+Example: Gap Extension = -1
+
+If your gap is 2 dashes (--), the first dash costs -5 (opening), the second dash costs -1 (extension).
+
+Total gap cost = -5 + -1 = -6
+
+Think of it as: “Once a gap is started, adding more letters to it is easier.”
+
+4. Very Simple Analogy
+
+Imagine you are digging a hole:
+
+Gap Opening = cost to start digging (hard) → -5
+
+Gap Extension = cost to dig deeper (easier) → -1 per step
+
+So one long hole is cheaper than many small holes.
+
+5. Quick Table
+Gap Concept	Meaning	Example Cost
+Gap Opening	Start a new gap	-5
+Gap Extension	Make an existing gap longer	-1 per extra dash
+
+4.Line 1: “Usually a negative number because gaps reduce the alignment score.”
+
+In alignment, we give points for matches and subtract points for mismatches or gaps.
+
+Gaps are bad because inserting a dash usually means one sequence has an extra or missing amino acid.
+
+That’s why we subtract points when we create a gap.
+
+Example:
+
+Match = +1
+Mismatch = -1
+Gap = -5
+
+If we add a gap, the score goes down by 5.
+
+✅ So “negative number” just means adding a gap lowers the alignment score.
+
+Line 2: “The more negative, the less likely a new gap will be introduced.”
+
+Alignment algorithms try to maximize the total score.
+
+If a gap costs -1, it’s cheap, so the algorithm may add gaps freely.
+
+If a gap costs -10, it’s very expensive, so the algorithm will avoid gaps unless absolutely necessary.
+
+Analogy:
+
+You’re trying to line up two words:
+
+Cheap penalty → easier to add spaces
+
+Expensive penalty → only add a space if really needed
+
+Example:
+
+Seq1: M V L S P
+Seq2: M V L - P
+
+Gap penalty -1 → okay, alignment adds the dash
+
+Gap penalty -10 → too costly, algorithm might try another alignment without the dash
+
+✅ In short
+
+Negative number → gap reduces score
+
+More negative → algorithm avoids gaps
+
+5.Substitution matrix (BLOSUM62)
+
+A substitution matrix is used to score matches and mismatches between amino acids.
+
+Proteins are made of 20 amino acids (A, R, N, D, etc.)
+
+Some substitutions are more likely due to evolutionary similarity (e.g., Leucine ↔ Isoleucine).
+
+The matrix gives a score for every possible pair: positive if favorable, negative if unlikely.
+
+BLOSUM62:
+
+One of the most commonly used matrices for protein alignment
+
+“62” = derived from sequences with ≤62% identity
+
+Example scores:
+
+	A	R	N	D	...
+A	4	-1	-2	-2	...
+R	-1	5	0	-2	...
+N	-2	0	6	1	...
+D	-2	-2	1	6	...
+
+A-A match = +4 (good)
+
+A-R mismatch = -1 (penalized)
+
+This way, the alignment algorithm knows which mismatches are more “acceptable” biologically.
+
+6.What is global alignment? Explain with example
+Definition:
+
+Global alignment aligns the entire length of two sequences from start to end.
+
+Algorithm: Needleman-Wunsch
+
+Best when sequences are similar and roughly equal in length.
+
+Example:
+
+Seq1: GATTACA
+Seq2: GCATGCU
+
+Global alignment (one possible best alignment):
+
+G A T T A C A
+G C A T - G C U
+
+Alignment tries to match every position, inserting gaps (-) if necessary.
+
+Each match gives a positive score, mismatches or gaps are penalized.
+
+Score example (hypothetical):
+
+Match = +1
+
+Mismatch = -1
+
+Gap = -2
+
+G vs G = +1
+A vs C = -1
+T vs A = -1
+T vs T = +1
+A vs - = -2
+C vs G = -1
+A vs C = -1
+- vs U = -2
+Total Score = -6
+
+So, global alignment optimizes the total score across the full sequence.
+7.🔬 What is Local Alignment?
+
+Local alignment finds the most similar region between two sequences.
+
+👉 It does NOT try to align the whole sequence.
+👉 It only finds the best matching subsequence.
+
+The algorithm used is:
+
+Smith–Waterman Algorithm
+
+🧬 Simple Example (Small Sequences)
+
+Suppose we have:
+
+Sequence 1:  TTACGGT
+Sequence 2:  GGACGTT
+
+If we try global alignment, we must align the whole sequence.
+
+But with local alignment, the algorithm searches for the most similar region.
+
+The best local alignment is:
+
+ACGGT
+ACGTT
+
+Here:
+
+Most of the region matches
+
+Only one mismatch (G vs T)
+
+The rest of the sequence is ignored
+
+💡 Local alignment ignores poorly matching ends.
+📊 Global vs Local (Comparison)
+Feature	Global Alignment	Local Alignment
+Aligns whole sequence	✅ Yes	❌ No
+Finds best matching region	❌ No	✅ Yes
+Used when sequences similar	✅ Yes	Sometimes
+Used for domain search	❌ No	✅ Yes
+Algorithm	Needleman–Wunsch	Smith–Waterman
+
+8.Identity=Total Length/Matches​×100=100%
+7.Where Are We Using Gap Penalties in Your Code?
+
+In your script:
+
+aligner.open_gap_score = -5
+aligner.extend_gap_score = -1
+
+This is exactly where:
+
+Gap Opening Penalty = -5
+
+Gap Extension Penalty = -1
+
+These values are used internally by the alignment algorithm when it tries to introduce gaps (-) into sequences.
+
+You don’t see them directly in output —
+they affect the alignment score calculation.
+What Is Gap Opening Penalty?
+
+This penalty is applied once when a new gap starts.
+
+Example:
+
+ACGTG
+ACG-G
+
+The moment the algorithm inserts the first -,
+it applies:
+
+Gap opening penalty = -5
+🔹 What Is Gap Extension Penalty?
+
+If the gap continues for more positions,
+each extra dash gets the extension penalty.
+
+Example:
+
+ACGTG
+A---G
+
+Gap length = 3
+
+Score calculation:
+
+First dash → -5 (opening)
+
+Second dash → -1 (extension)
+
+Third dash → -1 (extension)
+
+Total gap penalty:
+
+−
+5
+−
+1
+−
+1
+=
+−
+7
+−5−1−1=−7
+🧠 Why Two Different Penalties?
+
+Biologically:
+
+It is less likely for evolution to create many separate small gaps.
+
+It is more realistic to:
+
+Open a gap (rare event, big penalty)
+
+Extend it (less costly, small penalty)
+
+So:
+
+Opening = expensive
+Extending = cheaper
+
+📊 How Alignment Score Is Calculated
+
+Alignment score is:
+
+Score
+=
+Substitution scores (BLOSUM62)
++
+Gap penalties
+Score=Substitution scores (BLOSUM62)+Gap penalties
+
+So if you introduce gaps:
+
+Score decreases.
