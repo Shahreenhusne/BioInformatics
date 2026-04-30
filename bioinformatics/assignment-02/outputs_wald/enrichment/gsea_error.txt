@@ -1,0 +1,2 @@
+GSEA prerank failed (likely network/proxy restriction).
+Error: OSError: Cannot save file into a non-existent directory: 'outputs_wald/enrichment/gsea'

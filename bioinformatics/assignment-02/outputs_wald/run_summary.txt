@@ -1,0 +1,9 @@
+n_genes,20246
+n_sig,1820
+n_up_sig,936
+n_down_sig,884
+n_not_sig,18426
+alpha,0.05
+lfc,1.0
+expr_file,GSE183947_fpkm.csv.gz
+method,paired Wald test on log2(FPKM+1) (FPKM provided; DESeq2 requires raw counts)
